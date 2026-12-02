@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCH - Unofficial Student Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #163a7d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .viewer-frame {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            max-width: 520px;
+            overflow: hidden;
+            background-color: #163a7d;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        /* စာသားနဲ့ ခလုတ်တွေ ဘေးထွက်မသွားစေရန် ပုံတစ်ခုလုံး အပြည့်ပြသရန် */
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            border-radius: 10px;
+            transition: background-color 0.15s ease;
+        }
+
+        .hotspot:hover {
+            background-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .hotspot:active {
+            background-color: rgba(255, 215, 0, 0.25);
+        }
+
+        /* Page 1: အောက်ခြေအလယ် "ရှေ့သို့ဆက်ရန်နှိပ်ပါ။ >>" */
+        .p1-next {
+            left: 14%;
+            right: 14%;
+            bottom: 3%;
+            height: 8%;
+        }
+
+        /* အောက်ခြေ ဘယ်ဘက် "<<<နောက်သို့" / "<<နောက်သို့" */
+        .bottom-left {
+            left: 3%;
+            width: 42%;
+            bottom: 3%;
+            height: 8%;
+        }
+
+        /* အောက်ခြေ ညာဘက် "ရှေ့သို့>>>" / "အစသို့" */
+        .bottom-right {
+            right: 3%;
+            width: 42%;
+            bottom: 3%;
+            height: 8%;
+        }
+
+        .key-hint {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-family: monospace;
+            z-index: 10;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="viewer-frame">
+        <!-- Page 1 (001.png) -->
+        <div id="page1" class="page active">
+            <img src="001.png" alt="Page 1">
+            <button class="hotspot p1-next" onclick="goToPage(2)" aria-label="ရှေ့သို့ဆက်ရန်နှိပ်ပါ"></button>
+        </div>
+
+        <!-- Page 2 (002.png): နောက်သို့ -> 1 | ရှေ့သို့ -> 3 -->
+        <div id="page2" class="page">
+            <img src="002.png" alt="Page 2">
+            <button class="hotspot bottom-left" onclick="goToPage(1)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(3)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 3 (003.png): နောက်သို့ -> 2 | ရှေ့သို့ -> 4 -->
+        <div id="page3" class="page">
+            <img src="003.png" alt="Page 3">
+            <button class="hotspot bottom-left" onclick="goToPage(2)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(4)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 4 (004.png): နောက်သို့ -> 3 | ရှေ့သို့ -> 5 -->
+        <div id="page4" class="page">
+            <img src="004.png" alt="Page 4">
+            <button class="hotspot bottom-left" onclick="goToPage(3)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(5)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 5 (005.png): နောက်သို့ -> 4 | ရှေ့သို့ -> 6 -->
+        <div id="page5" class="page">
+            <img src="005.png" alt="Page 5">
+            <button class="hotspot bottom-left" onclick="goToPage(4)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(6)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 6 (006.png): နောက်သို့ -> 5 | ရှေ့သို့ -> 7 -->
+        <div id="page6" class="page">
+            <img src="006.png" alt="Page 6">
+            <button class="hotspot bottom-left" onclick="goToPage(5)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(7)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 7 (007.png): နောက်သို့ -> 6 | ရှေ့သို့ -> 8 -->
+        <div id="page7" class="page">
+            <img src="007.png" alt="Page 7">
+            <button class="hotspot bottom-left" onclick="goToPage(6)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(8)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 8 (008.png): နောက်သို့ -> 7 | ရှေ့သို့ -> 9 -->
+        <div id="page8" class="page">
+            <img src="008.png" alt="Page 8">
+            <button class="hotspot bottom-left" onclick="goToPage(7)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(9)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 9 (009.png): နောက်သို့ -> 8 | ရှေ့သို့ -> 10 -->
+        <div id="page9" class="page">
+            <img src="009.png" alt="Page 9">
+            <button class="hotspot bottom-left" onclick="goToPage(8)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(10)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 10 (010.png): နောက်သို့ -> 9 | ရှေ့သို့ -> 11 -->
+        <div id="page10" class="page">
+            <img src="010.png" alt="Page 10">
+            <button class="hotspot bottom-left" onclick="goToPage(9)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(11)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 11 (011.png): နောက်သို့ -> 10 | ရှေ့သို့ -> 12 -->
+        <div id="page11" class="page">
+            <img src="011.png" alt="Page 11">
+            <button class="hotspot bottom-left" onclick="goToPage(10)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(12)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 12 (012.png): နောက်သို့ -> 11 | ရှေ့သို့ -> 13 -->
+        <div id="page12" class="page">
+            <img src="012.png" alt="Page 12">
+            <button class="hotspot bottom-left" onclick="goToPage(11)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(13)" aria-label="ရှေ့သို့"></button>
+        </div>
+
+        <!-- Page 13 (013.png): နောက်သို့ -> 12 | အစသို့ -> 1 -->
+        <div id="page13" class="page">
+            <img src="013.png" alt="Page 13">
+            <button class="hotspot bottom-left" onclick="goToPage(12)" aria-label="နောက်သို့"></button>
+            <button class="hotspot bottom-right" onclick="goToPage(1)" aria-label="အစသို့"></button>
+        </div>
+    </div>
+
+    <div class="key-hint" id="pageIndicator">1 / 13</div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 13;
+
+        function goToPage(pageNumber) {
+            if (pageNumber < 1 || pageNumber > totalPages) return;
+
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            const target = document.getElementById('page' + pageNumber);
+            if (target) {
+                target.classList.add('active');
+                currentPage = pageNumber;
+                document.getElementById('pageIndicator').textContent = `${currentPage} / ${totalPages}`;
+            }
+        }
+    </script>
+</body>
+</html>
